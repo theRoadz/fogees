@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>fogees.xyz | Initializing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #030303; font-family: 'Space Grotesk', sans-serif; overflow: hidden; color: white; }
+
+        /* Scanline Texture */
+        body::before {
+            content: " ";
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%);
+            z-index: 100; background-size: 100% 4px; pointer-events: none;
+        }
+
+        .fog-bg {
+            position: fixed; width: 100vw; height: 100vh;
+            background: radial-gradient(circle at 50% 50%, #0f172a 0%, #030303 100%);
+            z-index: -1;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.01);
+            backdrop-filter: blur(25px) saturate(150%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 40px rgba(0,0,0,0.8);
+        }
+
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        /* Floating Particles */
+        .particle {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.2;
+            pointer-events: none;
+            animation: rise 12s infinite linear;
+        }
+
+        @keyframes rise {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            50% { opacity: 0.4; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        .glow-dot {
+            box-shadow: 0 0 10px #22d3ee;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+    <div class="fog-bg" id="particle-container"></div>
+
+    <main class="relative z-10 w-full max-w-2xl px-6 text-center">
+        <div class="mb-12 group">
+            <h1 class="text-7xl md:text-9xl font-bold tracking-tighter hover:tracking-normal transition-all duration-1000 cursor-default">
+                fogees<span class="text-cyan-400">.</span>
+            </h1>
+            <p class="mono text-[10px] text-gray-600 mt-4 tracking-[0.4em] uppercase">Protocol Layer // Fogo Network</p>
+        </div>
+
+        <div class="glass-card rounded-[2.5rem] relative overflow-hidden transition-transform duration-200 ease-out" id="tilt-card">
+            <div class="bg-black/40 p-12">
+                <div class="flex justify-between items-center mb-12">
+                    <div class="text-left">
+                        <p class="mono text-[9px] text-cyan-400 mb-1">NODE_STATUS</p>
+                        <p class="mono text-xs uppercase font-bold tracking-widest">Active & Syncing</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="mono text-[9px] text-gray-500 mb-1">LOCAL_BLOCK</p>
+                        <p id="clock" class="mono text-xs text-gray-300">--:--:--</p>
+                    </div>
+                </div>
+
+                <div class="relative py-8">
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="w-full h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+                    </div>
+                    <h2 class="relative text-2xl font-light tracking-[0.5em] text-white/90">INITIALIZING</h2>
+                </div>
+
+                <div class="mt-8 flex justify-center gap-2">
+                    <div class="w-1.5 h-1.5 rounded-full bg-cyan-400 glow-dot animate-pulse"></div>
+                    <div class="w-1.5 h-1.5 rounded-full bg-cyan-400/30"></div>
+                    <div class="w-1.5 h-1.5 rounded-full bg-cyan-400/30"></div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="mt-16 mono text-[10px] text-gray-500 space-y-6">
+            <div class="flex justify-center items-center gap-4">
+                <span class="w-8 h-[1px] bg-white/5"></span>
+                <a href="https://ignition.fogees.xyz" target="_blank" class="hover:text-cyan-400 transition-colors uppercase tracking-widest">
+                    Access Ignition Leaderboard
+                </a>
+                <span class="w-8 h-[1px] bg-white/5"></span>
+            </div>
+
+            <div class="flex justify-center gap-12 opacity-40">
+                <span>NET: FOGO_MAIN</span>
+                <span>TX_LATENCY: 14MS</span>
+                <span>SEC: SHARD_04</span>
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        // Particle System
+        const container = document.getElementById('particle-container');
+        for (let i = 0; i < 35; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            const size = Math.random() * 2 + 'px';
+            particle.style.width = size;
+            particle.style.height = size;
+            particle.style.left = Math.random() * 100 + 'vw';
+            particle.style.animationDuration = (Math.random() * 8 + 6) + 's';
+            particle.style.animationDelay = (Math.random() * 5) + 's';
+            container.appendChild(particle);
+        }
+
+        // Live Clock
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toTimeString().split(' ')[0];
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // 3D Tilt Effect
+        const card = document.getElementById('tilt-card');
+        document.addEventListener('mousemove', (e) => {
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 60;
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 60;
+            card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+        });
+    </script>
+</body>
+</html>
